@@ -59,7 +59,7 @@ curl -s https://raw.githubusercontent.com/89luca89/distrobox/main/install | sudo
 
 This project uses the amazing [kyuz0/amd-strix-halo-toolboxes](https://github.com/kyuz0/amd-strix-halo-toolboxes) which provides pre-built containerized environments for different GPU backends:
 
-- **ROCm 7.14**: `docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-7.14` (default)
+- **ROCm** (default): `ghcr.io/digitaleraluhut/llama-rocm` (own build, `container/Containerfile.rocm-llama`: llama.cpp with Bienenelfe support on TheRock for gfx1151)
 - **Vulkan RADV**: `docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv`
 
 These containers handle all GPU driver setup automatically.
@@ -552,7 +552,7 @@ chat template. With multiple sections in one preset the request's
 | `ngl` (`n-gpu-layers`) | `999` | Layers offloaded to GPU |
 | `flash-attn` | `on` / `off` / `auto` | Flash attention |
 | `jinja` / `no-jinja` | `true` | Required for tool calling |
-| `no-mmap` | `true` | Recommended for Strix Halo |
+| `load-mode` | `none` | Recommended for Strix Halo (was `no-mmap = true`) |
 | `cache-type-k` / `cache-type-v` | `q8_0` | KV cache quantization |
 | `cache-reuse` | `4096` | Prompt cache reuse size |
 | `kv-unified` | `true` | Unified KV cache |

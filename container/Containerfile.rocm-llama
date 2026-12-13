@@ -1,0 +1,55 @@
+# Containerfile.rocm-llama: llama.cpp for ROCm/HIP gfx1151 (Strix Halo), the router's image.
+#
+# Why our own image instead of kyuz0's rocm-7.14 toolbox: Bienenelfe 1.1 needs
+# ggml-org/llama.cpp#32891 (not merged yet). Toolchain as in kyuz0's
+# Dockerfile.therock-nightly: ROCm 7.2's LLVM fails on fattn-mma for gfx1151
+# ("Illegal instruction detected: Operand has incorrect register class").
+# Go back to a stock build once the PR is merged.
+#
+# Built and pushed by .github/workflows/build-rocm-llama-image.yml as
+# ghcr.io/digitaleraluhut/llama-rocm:<LLAMA_REF>-<THEROCK date>.
+
+FROM registry.fedoraproject.org/fedora:43 AS builder
+RUN dnf -y --nodocs --setopt=install_weak_deps=False install \
+      make gcc gcc-c++ cmake lld clang compiler-rt libcurl-devel git curl tar xz aria2 ninja-build \
+ && dnf clean all && rm -rf /var/cache/dnf/*
+
+# Pinned TheRock nightly for gfx1151 (https://nightly.repo.amd.com/rocm/core/tarball/).
+ARG THEROCK=therock-dist-linux-gfx1151-10.4.0a20261213.tar.gz
+RUN aria2c -x 16 -s 16 --file-allocation=none \
+      "https://nightly.repo.amd.com/rocm/core/tarball/${THEROCK}" -d /tmp -o therock.tar.gz \
+ && mkdir -p /opt/rocm && tar xzf /tmp/therock.tar.gz -C /opt/rocm --strip-components=1 \
+ && rm /tmp/therock.tar.gz
+ENV ROCM_PATH=/opt/rocm HIP_PLATFORM=amd HIP_PATH=/opt/rocm HIP_CLANG_PATH=/opt/rocm/lib/llvm/bin \
+    HIP_DEVICE_LIB_PATH=/opt/rocm/lib/llvm/amdgcn/bitcode \
+    PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:/usr/local/bin:/usr/bin:/bin \
+    LD_LIBRARY_PATH=/opt/rocm/lib:/opt/rocm/lib64:/opt/rocm/lib/llvm/lib
+
+# llama.cpp at the head of PR #32891 (Bienenelfe 1.1), tested on flinker 2026-12-13.
+ARG LLAMA_PR=32891
+ARG LLAMA_SHA=d7461c9a3efc301a3b535f92e53bc3d88dbcd41f
+RUN git clone --filter=blob:none https://github.com/ggml-org/llama.cpp /opt/llama.cpp \
+ && cd /opt/llama.cpp && git fetch origin "pull/${LLAMA_PR}/head" && git checkout "${LLAMA_SHA}"
+WORKDIR /opt/llama.cpp
+RUN cmake -S . -B build -G Ninja -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx1151 -DCMAKE_BUILD_TYPE=Release \
+      -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=/usr/local \
+ && cmake --build build \
+ && cmake --install build \
+ && find /opt/rocm -type f -name '*.a' -delete \
+ && rm -rf /opt/rocm/include /opt/rocm/share /opt/rocm/lib/llvm/include /opt/rocm/lib/llvm/share
+
+FROM registry.fedoraproject.org/fedora-minimal:43
+RUN microdnf -y --nodocs --setopt=install_weak_deps=0 install \
+      bash ca-certificates libatomic libstdc++ libgcc libgomp procps-ng python3 \
+ && microdnf clean all && rm -rf /var/cache/dnf/*
+COPY --from=builder /opt/rocm /opt/rocm
+COPY --from=builder /usr/local/ /usr/local/
+ENV ROCM_PATH=/opt/rocm HIP_PLATFORM=amd HIP_PATH=/opt/rocm HIP_CLANG_PATH=/opt/rocm/lib/llvm/bin \
+    HIP_DEVICE_LIB_PATH=/opt/rocm/lib/llvm/amdgcn/bitcode \
+    PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:/opt/rocm/lib:/opt/rocm/lib64:/opt/rocm/lib/llvm/lib
+RUN printf '%s\n' 'export ROCM_PATH=/opt/rocm HIP_PLATFORM=amd HIP_PATH=/opt/rocm' \
+      'export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:/opt/rocm/lib:/opt/rocm/lib64:/opt/rocm/lib/llvm/lib' \
+      'export PATH=/opt/rocm/bin:$PATH' > /etc/profile.d/rocm.sh \
+ && llama-server --version
+CMD ["/bin/bash"]
