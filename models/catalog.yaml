@@ -20,9 +20,14 @@ budget_gib: 100
 # repo (localai_resident_models); this check does not see it, so it bounds
 # the router by its largest `max_loaded` sections instead.
 presets:
-  router.ini: {max_loaded: 2}
+  router.ini: {max_loaded: 1}
 
 models:
+  - path: bienenelfe-1.1/Bienenelfe-1.1-Q4_K_M.gguf
+    repo: Aleph-Alpha/Bienenelfe-1.1-GGUF
+    file: Bienenelfe-1.1-Q4_K_M.gguf
+    sha256: ee511452dceb9171e9b2b7c2e585327dbf097b5852fdd2ffbdc4ee1223d1ab10
+    size: 45508762048
   - path: qwen3.6-35b-a3b/Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf
     repo: unsloth/Qwen3.6-35B-A3B-GGUF
     file: Qwen3.6-35B-A3B-UD-Q8_K_XL.gguf

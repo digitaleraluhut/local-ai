@@ -10,7 +10,9 @@ set -e
 
 # Backend configuration
 declare -A BACKENDS=(
-    [rocm]="llama-rocm-7.14|docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-7.14"
+    # Own build with ggml-org/llama.cpp#32891 (Bienenelfe 1.1), container/Containerfile.rocm-llama.
+    # A new tag needs a new container name: the container is only created when missing.
+    [rocm]="llama-rocm-pr32891|ghcr.io/digitaleraluhut/llama-rocm:pr32891-d7461c9-therock20261213"
     [vulkan]="vulkan-radv|docker.io/kyuz0/amd-strix-halo-toolboxes:vulkan-radv"
 )
 
