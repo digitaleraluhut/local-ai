@@ -9,7 +9,7 @@
 # Built and pushed by .github/workflows/build-rocm-llama-image.yml as
 # ghcr.io/digitaleraluhut/llama-rocm:<base>-pr<PR>-<PR sha>-therock<date>.
 
-FROM registry.fedoraproject.org/fedora:43 AS builder
+FROM registry.fedoraproject.org/fedora:46 AS builder
 RUN dnf -y --nodocs --setopt=install_weak_deps=False install \
       make gcc gcc-c++ cmake lld clang compiler-rt libcurl-devel git curl tar xz aria2 ninja-build \
  && dnf clean all && rm -rf /var/cache/dnf/*
