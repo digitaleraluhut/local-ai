@@ -43,7 +43,7 @@ RUN cmake -S . -B build -G Ninja -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx1151 -DCMAKE_
  && find /opt/rocm -type f -name '*.a' -delete \
  && rm -rf /opt/rocm/include /opt/rocm/share /opt/rocm/lib/llvm/include /opt/rocm/lib/llvm/share
 
-FROM registry.fedoraproject.org/fedora-minimal:43
+FROM registry.fedoraproject.org/fedora-minimal:46
 RUN microdnf -y --nodocs --setopt=install_weak_deps=0 install \
       bash ca-certificates libatomic libstdc++ libgcc libgomp procps-ng python3 \
  && microdnf clean all && rm -rf /var/cache/dnf/*
