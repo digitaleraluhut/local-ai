@@ -41,7 +41,6 @@ sed "s|/path/to/models|${MODELS_DIR}|g" "$PRESET_FILE" > "$PRESET_FILE_RESOLVED"
 # ROCm env vars for Strix Halo unified memory.
 # Note: do NOT set HSA_OVERRIDE_GFX_VERSION — kyuz0 images compile natively for gfx1151.
 if [[ -d /opt/rocm ]]; then
-    export GGML_CUDA_ENABLE_UNIFIED_MEMORY="${GGML_CUDA_ENABLE_UNIFIED_MEMORY:-1}"
     export GPU_MAX_HW_QUEUES="${GPU_MAX_HW_QUEUES:-2}"
     export LLAMA_SET_ROWS="${LLAMA_SET_ROWS:-1}"
 fi

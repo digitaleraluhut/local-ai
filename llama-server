@@ -101,6 +101,9 @@ if ! distrobox list 2>/dev/null | sed 1d | cut -d'|' -f2 | tr -d ' ' | grep -Fxq
     echo "Container setup complete!"
 fi
 
+# The wrapper lives in the home shared with the container; install the current one on every start.
+install -D -m 0755 "$(dirname "$0")/$WRAPPER_SCRIPT" "$HOME/.local/bin/$WRAPPER_SCRIPT"
+
 # Add default --host if not specified
 if [[ ! " $@ " =~ " --host " ]]; then
     set -- "$@" "--host" "0.0.0.0"
