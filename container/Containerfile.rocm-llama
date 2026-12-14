@@ -7,7 +7,7 @@
 # Go back to a stock build once the PR is merged.
 #
 # Built and pushed by .github/workflows/build-rocm-llama-image.yml as
-# ghcr.io/digitaleraluhut/llama-rocm:<LLAMA_REF>-<THEROCK date>.
+# ghcr.io/digitaleraluhut/llama-rocm:<base>-pr<PR>-<PR sha>-therock<date>.
 
 FROM registry.fedoraproject.org/fedora:43 AS builder
 RUN dnf -y --nodocs --setopt=install_weak_deps=False install \
@@ -25,11 +25,16 @@ ENV ROCM_PATH=/opt/rocm HIP_PLATFORM=amd HIP_PATH=/opt/rocm HIP_CLANG_PATH=/opt/
     PATH=/opt/rocm/bin:/opt/rocm/lib/llvm/bin:/usr/local/bin:/usr/bin:/bin \
     LD_LIBRARY_PATH=/opt/rocm/lib:/opt/rocm/lib64:/opt/rocm/lib/llvm/lib
 
-# llama.cpp at the head of PR #32891 (Bienenelfe 1.1), tested on flinker 2026-12-13.
+# llama.cpp master with PR #32891 (Bienenelfe 1.1) merged on top. Master brings
+# the Qwen4 (qwen4exp) fixes newer than the PR's base. The merge conflicts only in
+# tests/test-llama-archs.cpp (not built); -X theirs takes the PR's side there.
+ARG LLAMA_BASE=cc08aba60c975b2031df3118d4cc5ecc68ab4833
 ARG LLAMA_PR=32891
 ARG LLAMA_SHA=d7461c9a3efc301a3b535f92e53bc3d88dbcd41f
-RUN git clone --filter=blob:none https://github.com/ggml-org/llama.cpp /opt/llama.cpp \
- && cd /opt/llama.cpp && git fetch origin "pull/${LLAMA_PR}/head" && git checkout "${LLAMA_SHA}"
+RUN git clone https://github.com/ggml-org/llama.cpp /opt/llama.cpp \
+ && cd /opt/llama.cpp && git checkout "${LLAMA_BASE}" \
+ && git fetch origin "pull/${LLAMA_PR}/head" && test "$(git rev-parse FETCH_HEAD)" = "${LLAMA_SHA}" \
+ && git -c user.name=build -c user.email=build@localhost merge --no-edit -X theirs "${LLAMA_SHA}"
 WORKDIR /opt/llama.cpp
 RUN cmake -S . -B build -G Ninja -DGGML_HIP=ON -DAMDGPU_TARGETS=gfx1151 -DCMAKE_BUILD_TYPE=Release \
       -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DCMAKE_INSTALL_PREFIX=/usr/local \
