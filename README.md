@@ -31,7 +31,7 @@ cd local-ai
 export MODELS_DIR=~/models   # add to ~/.bashrc to make permanent
 
 # Launch a model
-rocm-llama qwen3-coder-30b
+rocm-llama qwen3.6-35b-a3b
 ```
 
 ## Prerequisites
@@ -70,10 +70,10 @@ These containers handle all GPU driver setup automatically.
 
 ```bash
 # ROCm backend
-rocm-llama qwen3-coder-30b --port 8000
+rocm-llama qwen3.6-35b-a3b --port 8000
 
 # Vulkan backend
-vulkan-llama devstral-small-24b --port 8080
+vulkan-llama qwen3.6-35b-a3b --port 8080
 
 # View available models
 rocm-llama
@@ -103,7 +103,7 @@ Three presets worth knowing first:
 - **`configs/router.ini`** — the active default on this host:
   multi-model stock preset with LRU eviction. Which models are loaded is
   decided by the host config (see "Qwen3.8-27B" and the homelab role).
-- **`configs/qwen3-coder-30b.ini`** — the smallest single-model preset;
+- **`configs/qwen3.6-35b-a3b.ini`** — a single-model preset;
   copy this shape when adding a model. The purpose of every preset is in
   "Available Presets" below.
 
@@ -125,7 +125,7 @@ comments — open them instead of trusting this summary.
 export MODELS_DIR=~/models
 
 # Use custom preset directory
-LLAMA_CONFIG_DIR=~/.config/model-configs rocm-llama qwen3-coder-30b --port 8000
+LLAMA_CONFIG_DIR=~/.config/model-configs rocm-llama qwen3.6-35b-a3b --port 8000
 
 # Or set permanently
 export LLAMA_CONFIG_DIR=~/.config/model-configs
@@ -597,7 +597,7 @@ Engine overrides are per-instance drop-ins that set `LLAMA_SERVER_BIN` and
 Pass extra arguments directly to llama-server:
 
 ```bash
-rocm-llama qwen3-coder-30b --port 8000 --n-predict 500 --threads-batch 16
+rocm-llama qwen3.6-35b-a3b --port 8000 --n-predict 500 --threads-batch 16
 ```
 
 The following are automatically set:
